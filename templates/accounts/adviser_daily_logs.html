@@ -1,0 +1,131 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Adviser | Daily Task Logs</title>
+
+    <link href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.3/dist/css/bootstrap.min.css"
+          rel="stylesheet">
+</head>
+
+<body class="bg-light">
+
+<nav class="navbar navbar-dark bg-success">
+    <div class="container">
+        <a class="navbar-brand fw-bold" href="{% url 'dashboard' %}">
+            OJT Manager
+        </a>
+
+        <div class="d-flex align-items-center gap-3">
+            <span class="text-white">
+                Adviser: {{ request.user.username }}
+            </span>
+
+            <a href="{% url 'logout' %}" class="btn btn-outline-light btn-sm">
+                Logout
+            </a>
+        </div>
+    </div>
+</nav>
+
+<div class="container py-4">
+
+    <div class="d-flex justify-content-between align-items-center mb-4">
+        <div>
+            <h2 class="fw-bold">Student Daily Task Logs</h2>
+            <p class="text-muted mb-0">
+                Review and evaluate daily activities submitted by OJT students.
+            </p>
+        </div>
+
+        <a href="{% url 'dashboard' %}" class="btn btn-secondary">
+            Back to Dashboard
+        </a>
+    </div>
+
+    {% for log in logs %}
+
+    <div class="card shadow-sm border-0 mb-3">
+        <div class="card-body">
+
+            <div class="d-flex justify-content-between">
+                <div>
+                    <h5 class="fw-bold">{{ log.student.username }}</h5>
+                    <small class="text-muted">
+                        {{ log.date|date:"M d, Y" }}
+                    </small>
+                </div>
+
+                <div>
+                    {% if log.status == 'APPROVED' %}
+                        <span class="badge bg-success">Approved</span>
+                    {% elif log.status == 'REJECTED' %}
+                        <span class="badge bg-danger">Rejected</span>
+                    {% else %}
+                        <span class="badge bg-warning text-dark">Pending</span>
+                    {% endif %}
+                </div>
+            </div>
+
+            <hr>
+
+            <h6>Task Description</h6>
+            <p>{{ log.task_description }}</p>
+
+            <h6>Learning Outcome</h6>
+            <p>{{ log.learning_outcome|default:"No learning outcome provided" }}</p>
+
+            {% if log.adviser_feedback %}
+                <h6>Previous Adviser Feedback</h6>
+                <p class="text-muted">{{ log.adviser_feedback }}</p>
+            {% endif %}
+
+            {% if log.status == 'PENDING' %}
+
+            <form method="POST" action="{% url 'review_daily_log' log.id %}">
+                {% csrf_token %}
+
+                <div class="mb-3">
+                    <label class="form-label fw-bold">
+                        Adviser Feedback
+                    </label>
+
+                    <textarea name="feedback"
+                              class="form-control"
+                              rows="2"
+                              placeholder="Enter feedback for the student..."></textarea>
+                </div>
+
+                <button type="submit"
+                        name="action"
+                        value="APPROVED"
+                        class="btn btn-success">
+                    Approve
+                </button>
+
+                <button type="submit"
+                        name="action"
+                        value="REJECTED"
+                        class="btn btn-danger">
+                    Reject
+                </button>
+            </form>
+
+            {% endif %}
+
+        </div>
+    </div>
+
+    {% empty %}
+
+    <div class="alert alert-info text-center">
+        No daily task logs have been submitted yet.
+    </div>
+
+    {% endfor %}
+
+</div>
+
+</body>
+</html>

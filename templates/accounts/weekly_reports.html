@@ -1,0 +1,165 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>OJT Manager | Weekly Reports</title>
+
+    <link href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.3/dist/css/bootstrap.min.css"
+          rel="stylesheet">
+</head>
+
+<body class="bg-light">
+
+<nav class="navbar navbar-dark bg-success">
+    <div class="container">
+        <span class="navbar-brand fw-bold">OJT Manager</span>
+
+        <a href="{% url 'dashboard' %}" class="btn btn-outline-light btn-sm">
+            Back to Dashboard
+        </a>
+    </div>
+</nav>
+
+<div class="container mt-4">
+
+    <h2>Weekly Reports</h2>
+    <p class="text-muted">
+        Upload your weekly OJT accomplishment report.
+    </p>
+
+    <!-- Upload Form -->
+    <div class="card shadow-sm p-4 mb-4">
+
+        <h5 class="mb-3">Upload Weekly Report</h5>
+
+        {% if error %}
+            <div class="alert alert-danger">
+                {{ error }}
+            </div>
+        {% endif %}
+
+        <form method="POST" enctype="multipart/form-data">
+            {% csrf_token %}
+
+            <div class="mb-3">
+                <label class="form-label">Week Start</label>
+                <input type="date"
+                       name="week_start"
+                       class="form-control"
+                       required>
+            </div>
+
+            <div class="mb-3">
+                <label class="form-label">Week End</label>
+                <input type="date"
+                       name="week_end"
+                       class="form-control"
+                       required>
+            </div>
+
+            <div class="mb-3">
+                <label class="form-label">PDF Report</label>
+                <input type="file"
+                       name="report_file"
+                       class="form-control"
+                       accept=".pdf,application/pdf"
+                       required>
+                <small class="text-muted">
+                    PDF files only. Maximum file size: 5 MB.
+                </small>
+            </div>
+
+            <button type="submit" class="btn btn-success">
+                Upload Report
+            </button>
+
+        </form>
+
+    </div>
+
+    <!-- Uploaded Reports -->
+    <div class="card shadow-sm p-4">
+
+        <h5 class="mb-3">My Uploaded Reports</h5>
+
+        {% if reports %}
+
+            <div class="table-responsive">
+                <table class="table table-bordered table-hover">
+
+                    <thead class="table-success">
+                        <tr>
+                            <th>Week Start</th>
+                            <th>Week End</th>
+                            <th>File</th>
+                            <th>Status</th>
+                            <th>Adviser Feedback</th>
+                            <th>Date Uploaded</th>
+                        </tr>
+                    </thead>
+
+                    <tbody>
+                        {% for report in reports %}
+                            <tr>
+                                <td>{{ report.week_start }}</td>
+                                <td>{{ report.week_end }}</td>
+
+                                <td>
+                                    <a href="{{ report.report_file.url }}"
+                                       target="_blank"
+                                       class="btn btn-sm btn-outline-success">
+                                        View PDF
+                                    </a>
+                                </td>
+
+                                <td>
+                                    {% if report.status == 'APPROVED' %}
+                                        <span class="badge bg-success">
+                                            Approved
+                                        </span>
+                                    {% elif report.status == 'REJECTED' %}
+                                        <span class="badge bg-danger">
+                                            Rejected
+                                        </span>
+                                    {% else %}
+                                        <span class="badge bg-warning text-dark">
+                                            Pending
+                                        </span>
+                                    {% endif %}
+                                </td>
+
+                                <td>
+                                    {% if report.adviser_feedback %}
+                                        {{ report.adviser_feedback }}
+                                    {% else %}
+                                        <span class="text-muted">
+                                            No feedback yet
+                                        </span>
+                                    {% endif %}
+                                </td>
+
+                                <td>
+                                    {{ report.uploaded_at|date:"M d, Y" }}
+                                </td>
+                            </tr>
+                        {% endfor %}
+                    </tbody>
+
+                </table>
+            </div>
+
+        {% else %}
+
+            <p class="text-muted">
+                You haven't uploaded any weekly reports yet.
+            </p>
+
+        {% endif %}
+
+    </div>
+
+</div>
+
+</body>
+</html>
